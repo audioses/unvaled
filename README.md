@@ -22,7 +22,7 @@ The mod speaks through NVDA if it is running, and through the Windows voice othe
 
 ## Installation
 
-1. Download the zip from the [latest release](https://github.com/audioses/unvaled/releases/latest).
+1. Download [Unvaled.zip](https://github.com/audioses/unvaled/releases/latest/download/Unvaled.zip).
 2. Open the game folder. In Steam, right-click the game and choose Manage, then Browse local files.
 3. Open the zip and copy everything in it into the game folder.
 4. Start the game. **Unvaled** is the last item in the main menu.

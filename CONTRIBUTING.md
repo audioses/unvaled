@@ -42,7 +42,7 @@ Requirements: the .NET 8 SDK, the .NET Framework 4.7.2 targeting pack (for `Vale
    | `dotnet build Unvaled.sln -c Release -p:Deploy=false` | Builds without deploying |
    | `dotnet test tests/Unvaled.Core.Tests` | Unit tests for the game rules; needs no game install |
 
-To make the release zip, run `tools/pack.ps1`. It builds, runs the tests and writes `dist/Unvaled-<version>.zip`. The version is set in `Directory.Build.props` and `src/Unvaled/Plugin.cs`; the script stops if they differ.
+To make the release zip, run `tools/pack.ps1`. It builds, runs the tests and writes `dist/Unvaled.zip`. The version is set in `Directory.Build.props` and `src/Unvaled/Plugin.cs`; the script stops if they differ.
 
 GitHub runs the tests on every push and pull request. It cannot build the plugin, which needs the game's own DLLs, so the maintainer publishes a release from a computer with the game: commit everything, then run `tools/release.ps1 1.1.0`. It sets the version, builds, tests, packs, pushes and publishes, with the commits since the last release as the notes.
 

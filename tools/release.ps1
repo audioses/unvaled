@@ -45,6 +45,6 @@ try {
     if (Invoke-Checked { git status --porcelain }) { Invoke-Checked { git commit --quiet -m "Release $Version" -- $versionFiles } }
     Invoke-Checked { git push --quiet origin main }
     $commit = Invoke-Checked { git rev-parse HEAD }
-    Invoke-Checked { gh release create $tag "$root\dist\Unvaled-$Version.zip" --repo audioses/unvaled --target $commit --title "Unvaled $Version" --notes-file $notes }
+    Invoke-Checked { gh release create $tag "$root\dist\Unvaled.zip" --repo audioses/unvaled --target $commit --title "Unvaled $Version" --notes-file $notes }
 }
 finally { Pop-Location }

@@ -1,4 +1,4 @@
-<# Builds, tests and writes dist/Unvaled-<version>.zip, to extract into the game folder: the mod and BepInEx, copied from the game folder. Never touches the installed mod. #>
+<# Builds, tests and writes dist/Unvaled.zip, to extract into the game folder: the mod and BepInEx, copied from the game folder. Never touches the installed mod. #>
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $version = ([xml](Get-Content "$root\Directory.Build.props")).Project.PropertyGroup.Version
@@ -20,7 +20,7 @@ $files = @(
     'README.md', 'CONTRIBUTING.md', 'docs\GUIDE.md')
 $files += 'LICENSE'
 New-Item -ItemType Directory -Force "$root\dist" | Out-Null
-$zip = "$root\dist\Unvaled-$version.zip"
+$zip = "$root\dist\Unvaled.zip"   # no version in the name: releases/latest/download/Unvaled.zip always gives the newest
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 $stream = [IO.File]::Open($zip, 'Create')
 $archive = New-Object IO.Compression.ZipArchive($stream, 'Create')
