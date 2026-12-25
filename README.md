@@ -1,48 +1,46 @@
 # Unvaled
 
-Say it like "unveiled". An endless fighting mode for *The Vale: Shadow of the Crown*, playable entirely by ear. You fight the game's own enemies, in the game's own places, with the game's own sounds, and see how far you get.
+Unvaled is a mod for *The Vale: Shadow of the Crown*. It adds an endless arena mode, a level select and a way to skip story scenes. It does not change your campaign save.
 
-It also lets you skip story scenes and replay any level. Your campaign save is never touched.
+## Features
 
-## What you get
+- **Normal run:** five arenas per tier with four waves each. The last wave of every arena has a champion or a boss. Between waves you collect copper, gear and magic, and you can use a shop. Each tier is harder than the last.
+- **Chaos run:** a normal run with random arenas and random events, such as beast packs and arrow storms.
+- **Rush:** one continuous fight with no waves and up to six enemies at a time. Your score is the number of kills.
+- **Bosses:** the Guardian, the Nether Bear, the Swamp Thing, the Undead Uncle, the Baker and the General.
+- **Set pieces:** special fights between tiers, including a ferry raid, a wolf chase, a duel with a shaman and a hunt.
+- **Practice:** start at any arena or set piece, or any boss except the General.
+- **Level select:** play story levels, tutorials and demos without saving.
+- **Story skip:** skip a single line or fast-forward a whole scene.
 
-- **Normal run.** Five arenas, four waves in each, a champion at the end of every arena. Then the next tier starts, harder. Earn copper, find better weapons and armour, learn magic, visit the shop.
-- **Chaos run.** The same, with random arenas and surprises: beast packs, arrow storms, the dead rising from the ground, sudden gifts.
-- **Rush.** One fight that never stops. Up to six enemies at once, several charging you together, a new place every tier. Your score is your kills.
-- **Bosses.** The Guardian, the Nether Bear, the Swamp Thing, the Undead Uncle, the Baker and the General.
-- **Set pieces between tiers.** A raid on a ferry, a wolf chase, a burning bakery, a duel with a shaman, a camp of sleeping raiders and a hunt.
-- **Practice.** Go straight to any arena or set piece, or any boss except the General.
-- **Level select.** Play any listed story level, tutorial or demo without saving.
-- **Story skip.** Skip a line, or fast-forward a whole scene.
-
-## What you need
+## Requirements
 
 - *The Vale: Shadow of the Crown* on Windows (tested with the Steam version).
-- BepInEx 5.4, the 64-bit (x64) version for Mono games. 5.4.23.2 is tested. BepInEx 6 will not work.
-- Headphones.
+- BepInEx 5.4 x64 (Mono). Tested with 5.4.23.2. BepInEx 6 is not supported.
+- Headphones are recommended.
 
-With NVDA running, the mod speaks through NVDA. Without it, it uses the Windows voice. The mod's own lines are in English, so Windows needs an English voice installed.
+The mod speaks through NVDA if it is running, and through the Windows voice otherwise. Its text is in English, so the Windows voice needs to be an English one.
 
-## Install
+## Installation
 
 1. Download BepInEx 5.4.23.2 x64 from [its releases page](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2) and extract it into the game folder, the one with `TheVale.exe` in it. In Steam: right-click the game, Manage, Browse local files.
 2. Start the game once, then quit.
-3. Download the mod's zip from [its releases page](https://github.com/audioses/unvaled/releases) and extract it into the same game folder. If you use Windows' "Extract All", remove the folder name it adds at the end of the path. When it is right, the game folder has `BepInEx/plugins/Unvaled/Unvaled.dll`. Keep the files there together.
+3. Download the mod's zip from [its releases page](https://github.com/audioses/unvaled/releases) and extract it into the same game folder. If you use Windows' "Extract All", remove the folder name it adds at the end of the path. Afterwards, `BepInEx/plugins/Unvaled/Unvaled.dll` should exist in the game folder.
 4. Start the game. In the main menu, go down past the last item to **Unvaled** and press Enter. F9, or pressing the right stick, opens it too.
 
 **To update,** quit the game and extract the new zip over the old one. Your records and settings stay.
 
-## Your first run
+## Getting started
 
 1. Open **Unvaled** and choose Start.
-2. Pick your difficulty, weapon, shield, armour and the rest. F4 at any step starts at once with what you picked last.
-3. When you hear the sword being drawn, fight. When you hear it sheathed, you are safe.
+2. Pick your difficulty, weapon, shield, armour and the rest. Press F4 at any step to start with your previous choices.
+3. The fight begins when you hear your sword being drawn and ends when you hear it sheathed.
 4. Between waves, Right arrow takes an offered item and Left arrow keeps yours. Enter starts the next wave.
 5. F3 repeats the last line, or tells you what the keys do.
 
-When you die you hear how far you got and a tip. Right arrow goes again, Left arrow quits.
+When you die, the mod reads your result and a tip. Press Right arrow to try again or Left arrow to quit.
 
-## Keys
+## Controls
 
 | Action | Keyboard | Gamepad |
 |---|---|---|
@@ -62,11 +60,11 @@ When you die you hear how far you got and a tip. Right arrow goes again, Left ar
 
 "Left stick" and "Right stick" with tap or hold mean pressing the stick in.
 
-The [player guide](docs/GUIDE.md) explains everything else: every enemy, boss, event and set piece.
+The [player guide](docs/GUIDE.md) covers enemies, bosses, events and set pieces in detail.
 
-## Settings
+## Configuration
 
-Most choices are in the menu. The rest are in `BepInEx/config/unvaled.cfg`, which appears after the first start. Edit it with the game closed. The ones people ask for most:
+Other settings are in `BepInEx/config/unvaled.cfg`, which is created the first time you start the game with the mod. Close the game before editing it. Common settings:
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -76,34 +74,34 @@ Most choices are in the menu. The rest are in `BepInEx/config/unvaled.cfg`, whic
 | `Gameplay.MostAlive` | `6` | The most enemies at once, from 2 to 6 |
 | `Gameplay.SideSwipes` | `true` | `false` if you cannot tell the bosses' side attacks by ear |
 
-All of them are in the [player guide](docs/GUIDE.md#configuration).
+For the rest, see the [player guide](docs/GUIDE.md#configuration).
 
-## Is my save safe?
+## Save data
 
-Yes. Saving and achievements are blocked from the moment a run or a selected level starts until you are back in the main menu, and your own coin, gear and story are put back from your save. Quitting, dying or closing the game in the middle changes nothing. The story skip does not change your save either: everything the skipped scene would have done still happens.
+Saving and achievements are turned off during runs and selected levels. Your campaign progress, coin and gear are restored when you return to the main menu. Skipping a story scene has the same effect on your campaign as listening to it.
 
-Your records are kept in a file of their own, `BepInEx/config/Unvaled.records.txt`.
+Personal bests are stored separately in `BepInEx/config/Unvaled.records.txt`.
 
-## If something goes wrong
+## Troubleshooting
 
-- **There is no Unvaled in the menu.** Check that `BepInEx/LogOutput.log` exists in the game folder. If it does not, BepInEx is not installed in the right place. If it does, search it for `Unvaled`. If the name is not there, the mod's files are in the wrong folder: see step 3 of Install.
+- **There is no Unvaled in the menu.** Check that `BepInEx/LogOutput.log` exists in the game folder. If it does not, BepInEx is not installed in the right place. If it does, search it for `Unvaled`. If the name is not there, the mod's files are in the wrong folder. See step 3 of the installation.
 - **F9 plays an error sound.** The mod found a problem at startup, often after a game update, and has turned itself off. The log says why.
 - **The mod does not speak.** Check that `ValeSpeech.exe` and `nvdaControllerClient.dll` are next to the mod's other files. Some antivirus programs remove them. If you set `Speech.Output` to `Off`, parts of the menu have no sound, because the game has no recording for them.
-- **Loading takes a while.** The first load of a run also loads the beasts and bosses from the story levels.
+- **The first run takes a while to load.** This is normal. The mod loads enemies from several story levels.
 
-Still stuck? [Open an issue](https://github.com/audioses/unvaled/issues). [CONTRIBUTING.md](CONTRIBUTING.md) says what to put in it.
+For anything else, [open an issue](https://github.com/audioses/unvaled/issues). [CONTRIBUTING.md](CONTRIBUTING.md) lists what to include.
 
-## Uninstall
+## Uninstalling
 
 Quit the game and delete `BepInEx/plugins/Unvaled/`. To remove your settings and records too, delete `unvaled.cfg` and every file starting with `Unvaled.records` in `BepInEx/config/`.
 
 ## Contributing
 
-Bug reports, ideas and code are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) for how to report, build and test.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for reporting bugs, building and testing.
 
 ## Credits
 
-*The Vale: Shadow of the Crown* is by Falling Squirrel. This is an unofficial fan mod. It contains none of the game's files, and you need your own copy to play.
+*The Vale: Shadow of the Crown* is made by Falling Squirrel. Unvaled is an unofficial fan mod and does not include any game files.
 
 Speech through NVDA uses NV Access's `nvdaControllerClient.dll`, unmodified, under the LGPL 2.1. Its licence and a link to its source are in the download.
 

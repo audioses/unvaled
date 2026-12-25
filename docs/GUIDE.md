@@ -1,6 +1,6 @@
 # Player guide
 
-Everything the mod does, in full. New players only need the [README](../README.md).
+Detailed reference for the mod. For installation and the basics, see the [README](../README.md).
 
 ## Controls
 

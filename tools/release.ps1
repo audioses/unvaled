@@ -39,7 +39,7 @@ try {
     $range = if ($last) { "$last..HEAD" } else { 'HEAD' }
     $changes = Invoke-Checked { git log $range --no-merges --invert-grep --grep='^Release [0-9]' --format='- %s' }
     $notes = "$root\dist\notes-$Version.md"
-    $body = @("Changes:", "") + $changes + @("", "**To update,** quit the game and extract the zip over the old files in the game folder. [How to install](https://github.com/audioses/unvaled#install).")
+    $body = @("Changes:", "") + $changes + @("", "**To update,** quit the game and extract the zip over the old files in the game folder. [How to install](https://github.com/audioses/unvaled#installation).")
     [IO.File]::WriteAllLines($notes, [string[]]$body)
 
     if (Invoke-Checked { git status --porcelain }) { Invoke-Checked { git commit --quiet -m "Release $Version" -- $versionFiles } }
