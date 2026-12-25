@@ -16,23 +16,24 @@ Unvaled is a mod for *The Vale: Shadow of the Crown*. It adds an endless arena m
 ## Requirements
 
 - *The Vale: Shadow of the Crown* on Windows (tested with the Steam version).
-- BepInEx 5.4 x64 (Mono). Tested with 5.4.23.2. BepInEx 6 is not supported.
 - Headphones are recommended.
 
 The mod speaks through NVDA if it is running, and through the Windows voice otherwise. Its text is in English, so the Windows voice needs to be an English one.
 
 ## Installation
 
-1. Download BepInEx 5.4.23.2 x64 from [its releases page](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2) and extract it into the game folder, the one with `TheVale.exe` in it. In Steam: right-click the game, Manage, Browse local files.
-2. Start the game once, then quit.
-3. Download the mod's zip from [its releases page](https://github.com/audioses/unvaled/releases) and extract it into the same game folder. If you use Windows' "Extract All", remove the folder name it adds at the end of the path. Afterwards, `BepInEx/plugins/Unvaled/Unvaled.dll` should exist in the game folder.
-4. Start the game. In the main menu, go down past the last item to **Unvaled** and press Enter. F9, or pressing the right stick, opens it too.
+1. Download the zip from the [latest release](https://github.com/audioses/unvaled/releases/latest).
+2. Open the game folder. In Steam, right-click the game and choose Manage, then Browse local files.
+3. Open the zip and copy everything in it into the game folder.
+4. Start the game. **Unvaled** is the last item in the main menu.
 
-**To update,** quit the game and extract the new zip over the old one. Your records and settings stay.
+The zip includes BepInEx, the mod loader. If you already use BepInEx 5 with this game, copy only the `BepInEx/plugins/Unvaled` folder.
+
+To update, close the game and copy the new files over the old ones. Your settings and records are kept.
 
 ## Getting started
 
-1. Open **Unvaled** and choose Start.
+1. Open **Unvaled** in the main menu and choose Start. F9 or pressing the right stick also opens it.
 2. Pick your difficulty, weapon, shield, armour and the rest. Press F4 at any step to start with your previous choices.
 3. The fight begins when you hear your sword being drawn and ends when you hear it sheathed.
 4. Between waves, Right arrow takes an offered item and Left arrow keeps yours. Enter starts the next wave.
@@ -84,7 +85,7 @@ Personal bests are stored separately in `BepInEx/config/Unvaled.records.txt`.
 
 ## Troubleshooting
 
-- **There is no Unvaled in the menu.** Check that `BepInEx/LogOutput.log` exists in the game folder. If it does not, BepInEx is not installed in the right place. If it does, search it for `Unvaled`. If the name is not there, the mod's files are in the wrong folder. See step 3 of the installation.
+- **There is no Unvaled in the menu.** Check that `winhttp.dll` and the `BepInEx` folder are in the same folder as `TheVale.exe`. If the zip was extracted into a folder of its own, move its contents up into the game folder. BepInEx may also fail to start if the path to the game contains letters outside the English alphabet, such as ö.
 - **F9 plays an error sound.** The mod found a problem at startup, often after a game update, and has turned itself off. The log says why.
 - **The mod does not speak.** Check that `ValeSpeech.exe` and `nvdaControllerClient.dll` are next to the mod's other files. Some antivirus programs remove them. If you set `Speech.Output` to `Off`, parts of the menu have no sound, because the game has no recording for them.
 - **The first run takes a while to load.** This is normal. The mod loads enemies from several story levels.
@@ -93,7 +94,9 @@ For anything else, [open an issue](https://github.com/audioses/unvaled/issues). 
 
 ## Uninstalling
 
-Quit the game and delete `BepInEx/plugins/Unvaled/`. To remove your settings and records too, delete `unvaled.cfg` and every file starting with `Unvaled.records` in `BepInEx/config/`.
+Close the game and delete the `BepInEx` folder, `winhttp.dll`, `doorstop_config.ini` and `.doorstop_version` from the game folder. This also deletes your settings and records.
+
+If you use other BepInEx mods, delete only `BepInEx/plugins/Unvaled`.
 
 ## Contributing
 
@@ -103,6 +106,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for reporting bugs, building and testing.
 
 *The Vale: Shadow of the Crown* is made by Falling Squirrel. Unvaled is an unofficial fan mod and does not include any game files.
 
-Speech through NVDA uses NV Access's `nvdaControllerClient.dll`, unmodified, under the LGPL 2.1. Its licence and a link to its source are in the download.
-
-The mod itself is under the [MIT licence](LICENSE).
+The download includes BepInEx and NV Access's NVDA controller client. Their licences and sources are listed in [THIRD-PARTY.txt](lib/THIRD-PARTY.txt). Unvaled itself is under the [MIT licence](LICENSE).
