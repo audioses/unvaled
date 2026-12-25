@@ -1,0 +1,20 @@
+# Tests the game rules and builds the speech helper. The plugin itself needs the game's own DLLs, which are not ours to
+# upload, so releases are built on a computer with the game: tools/release.ps1.
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet build src/ValeSpeech -c Release -p:Deploy=false
+      - run: dotnet test tests/Unvaled.Core.Tests -c Release

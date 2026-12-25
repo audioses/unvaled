@@ -1,0 +1,7 @@
+bin/
+obj/
+.vs/
+GamePath.props.user
+*.user
+dist/
+.omx/

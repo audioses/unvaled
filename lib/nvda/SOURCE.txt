@@ -1,0 +1,3 @@
+﻿nvdaControllerClient.dll (x64) from NV Access, NVDA 2025.3.2 controller client: https://download.nvaccess.org/releases/2025.3.2/nvda_2025.3.2_controllerClient.zip (LGPL-2.1)
+Source code: https://github.com/nvaccess/nvda/tree/release-2025.3.2/nvdaHelper/client
+Unmodified. You may replace the DLL with your own build of the same library.
