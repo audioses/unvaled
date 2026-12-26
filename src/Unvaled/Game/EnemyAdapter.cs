@@ -112,30 +112,9 @@ namespace Unvaled.Game
             VoiceSet voice = Voice(t);
             if (!weapon || !armour || !voice) return null;   // Reject refuses the whole template
             if (!armour.sideSwipePreAttack && !voice.preSideSwipeAttack) return "no side-swipe wind-up";
-            if (!Swing(weapon, BaseEnemy.AttackTypes.BossCombo)) return "silent side-swipe swing";
+            // The Guardian and the General: SwipeSounds plays the story scenes' own sound (Deviation 147).
+            if (!Swing(weapon, BaseEnemy.AttackTypes.BossCombo) && Bosses.SwipeSound(weapon.name, true) == null) return "silent side-swipe swing";
             return null;
-        }
-
-        /// <summary>
-        /// MILESTONE-3 §1.4a: the General's and the Guardian's BossCombo swing slot is empty, so their swipes are silent.
-        /// The template gets a copy of its weapon with that slot holding the Single swing, and SideSwipeProblem then
-        /// accepts it; the shared asset is never edited. Returns the copy for the caller to destroy, or null with why.
-        /// </summary>
-        public static WeaponMeleeStatsEnemy FillSideSwipeSwing(BaseEnemy t, out string why)
-        {
-            WeaponMeleeStatsEnemy w = t.WeaponStats;
-            int slot = (int)BaseEnemy.AttackTypes.BossCombo;
-            why = G.Get<float>(G.EnemySideSwipeChance, t) <= 0f ? "no authored side swipe"
-                : !w ? "no melee weapon"
-                : Swing(w, BaseEnemy.AttackTypes.BossCombo) ? "its side-swipe swing already has a sound"
-                : !Swing(w, BaseEnemy.AttackTypes.Single) || slot >= w._swingSounds.Length ? "no single swing to copy"
-                : null;
-            if (why != null) return null;
-            WeaponMeleeStatsEnemy copy = UnityEngine.Object.Instantiate(w);
-            copy.name = w.name;   // the template key and the hit log keep naming the weapon
-            copy._swingSounds[slot] = w._swingSounds[(int)BaseEnemy.AttackTypes.Single];
-            G.Set(G.EnemyWeaponStats, t, copy);
-            return copy;
         }
 
         /// <summary>Its thrown weapon's stats (BaseEnemy._weaponRangedStats), or null.</summary>
@@ -191,14 +170,6 @@ namespace Unvaled.Game
         /// MILESTONE-4 §3a: an elusive template (the shade) gets its single and combo wind-ups raised to
         /// <see cref="Fairness.MinElusiveWindUp"/> (never lowered). Returns a note naming the sounds that place it, for the log.
         /// </summary>
-        /// <summary>A side swiper's swipe wind-up raised to <see cref="Fairness.MinSideSwipeWindUp"/>; returns the old value.</summary>
-        public static float SlowSideSwipe(BaseEnemy t)
-        {
-            float was = G.Get<float>(G.EnemyPreSideSwipeTime, t);
-            G.Set(G.EnemyPreSideSwipeTime, t, Fairness.SideSwipeWindUp(was));
-            return was;
-        }
-
         public static string MakeElusive(BaseEnemy t)
         {
             float single = G.Get<float>(G.EnemyPreAttackTime, t), combo = G.Get<float>(G.EnemyPreComboAttackTime, t);
@@ -448,6 +419,10 @@ namespace Unvaled.Game
             string kind = state == "SingleAttack" ? "single" : state == "ComboAttack" ? "combo" : state == "BossComboAttack" ? "side swipe" : state;
             return last == "Charge" ? "charge " + kind : last == "Counter" ? "counter " + kind : kind;
         }
+
+        public static bool SideSwiping(BaseEnemy e) => !e.Dead && StateIs(G.EnemyState, e, G.EnemyStateBossCombo);
+
+        public static void NoSideSwipes(BaseEnemy t) => G.Set(G.EnemySideSwipeChance, t, 0f);
 
         public static bool WasCountering(BaseEnemy e)
         {

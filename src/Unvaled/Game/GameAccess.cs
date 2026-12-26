@@ -21,7 +21,7 @@ namespace Unvaled.Game
             EnemyWeaponStats, EnemyWeaponRangedStats, EnemyTeleportChangePosition, EnemyComboPickerChance,
             EnemyMeleeAttackCooldown, EnemyPreAttackTime, EnemyPreComboAttackTime, EnemyPreSideSwipeTime,
             EnemySideSwipeChance, EnemyVoiceSets, EnemyState, EnemyLastState, EnemyMoveSpeeds, EnemyRangedDone;
-        internal static int EnemyStateCounter = -1;
+        internal static int EnemyStateCounter = -1, EnemyStateBossCombo = -1;
 
         // Player, audio, managers, events
         internal static MethodInfo PlayerHitPointsSetter, EnemyMeleeSlotSetter;
@@ -79,6 +79,7 @@ namespace Unvaled.Game
             EnemyState = F(be, "_state", null);
             EnemyLastState = F(be, "_lastState", null);
             EnemyStateCounter = EnumValue(be, "eState", "Counter");
+            EnemyStateBossCombo = EnumValue(be, "eState", "BossComboAttack");
 
             EnemyMeleeSlotSetter = AccessTools.PropertySetter(be, "MeleeSlot");
             if (EnemyMeleeSlotSetter == null) Missing.Add("BaseEnemy.MeleeSlot");

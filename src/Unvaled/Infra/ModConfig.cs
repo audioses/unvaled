@@ -84,7 +84,7 @@ namespace Unvaled.Infra
             Bestiary.Value = Core.Bestiary.Migrate(Bestiary.Value);
             // Renamed from BossSideSwipes (default false) so a saved false does not hide the swipe the player asked for.
             BossSideSwipes = cfg.Bind("Gameplay", "SideSwipes", true, "true (default): the Guardian and the General also swing from the side, "
-                + "a wind-up that moves to one side, then a swing from that side. Their swipe had no swing sound in the game, so the mod gives it their ordinary swing. "
+                + "with the story's own sound for it. "
                 + "false: they only swing from the front. Read when a run starts from the Unvaled menu (Again keeps the run's value); after editing this file, restart the game.");
 
             Pressure = cfg.Bind("Gameplay", "Pressure", PressureMode.Auto, "Auto: from Tier 3 (Tier 2 on Hard, always in Chaos) two attacks may come at once from different sides, "

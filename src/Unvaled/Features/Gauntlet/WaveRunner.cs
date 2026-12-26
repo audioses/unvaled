@@ -103,6 +103,7 @@ namespace Unvaled.Features.Gauntlet
         // MILESTONE-4 §3: the wave's Arrow storm or Fireball barrage.
         private readonly BarrageRunner _barrage;
         private readonly Calls _calls;
+        private readonly SwipeSounds _swipes;
 
         // The Stage plays this wave's beats: a staged boss's dives, the rises, or the barrage's draws.
         private bool Staging => _staged != null || Rising || (_plan != null && _plan.Barrage != BarrageKind.None);
@@ -114,6 +115,7 @@ namespace Unvaled.Features.Gauntlet
             _run = run;
             _barrage = new BarrageRunner(run);
             _calls = new Calls(run);
+            _swipes = new SwipeSounds(run);
         }
 
         /// <summary>The opening group is spawned frozen for the roll call (Gameplay.RollCall).</summary>
@@ -436,6 +438,7 @@ namespace Unvaled.Features.Gauntlet
             if (_staged != null) _slotCheckAt = _run.Clock + 1f;
             _barrage.Start(_plan.Barrage);
             _calls.Reset();
+            _swipes.Reset();
             if (_plan.Board)
             {
                 // MILESTONE-4 §3 River ambush: the raft rows in from the guest side and hits; its first pirate boards just after.
@@ -488,6 +491,7 @@ namespace Unvaled.Features.Gauntlet
             CountKills();
             TrackBlocks();
             _run.Threats.Watch();
+            _swipes.Tick(_foes);
             if (_run.Run.Rush) _calls.Tick(_foes, NobodyAttacks);
             PhaseTwo();
             bool dying = _foes.Any(f => f.Dying);

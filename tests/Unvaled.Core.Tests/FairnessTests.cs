@@ -15,13 +15,6 @@ public class FairnessTests
     }
 
     [Fact]
-    public void BossSideSwipesWindUpAtLeastTwoSecondsNeverShorter()
-    {
-        Assert.Equal(2f, Fairness.SideSwipeWindUp(1f));   // the General's authored 1.0 s
-        Assert.Equal(3f, Fairness.SideSwipeWindUp(3f));   // never lowered
-    }
-
-    [Fact]
     public void CoordinatedWaitIsTheGamesOwnAndPressureShortensIt()
     {
         var times = new[]

@@ -100,13 +100,23 @@ namespace Unvaled.Core
             b?.Staged == true ? b.Stages.Where(s => !keys.Any(k => k.StartsWith(s + "|", StringComparison.Ordinal))).ToList() : new List<string>();
 
         /// <summary>
-        /// §1.4a: the enemies whose authored side swipes have no swing sound (the BossCombo slot is empty), by template name.
-        /// With Gameplay.SideSwipes their template's weapon copy gets the Single swing there; otherwise swipes stay off.
+        /// The enemies whose authored side swipes have no swing sound of their own (the BossCombo slot is empty), by
+        /// template name: they swipe with <see cref="SwipeSound"/>, and only with Gameplay.SideSwipes.
         /// </summary>
         public static readonly string[] SideSwipers = { "Enemy_guardian", "Enemy_general" };
 
         /// <summary>A template key ("name|weapon|armour") of a side swiper; the Easy guardian is not one.</summary>
         public static bool SideSwiper(string key) => key != null && SideSwipers.Contains(key.Split('|')[0]);
+
+        /// <summary>
+        /// Deviation 147: the sound the story plays over a side-swipe combo, by the swiper's weapon; null: none. One event
+        /// holds the wind-ups and the swings, each from its side: the Guardian's swing 1.0 s in, the General's two 1.0 and
+        /// 2.7 s in. That is the game's own timing (wind-up 1.0 s, swing 0.8 s), so the wind-up must stay as authored.
+        /// </summary>
+        public static string SwipeSound(string weapon, bool fromLeft) =>
+            weapon == "Weapon_Hammer_General" ? "SFX_combat_attack_swipe_plate_" + (fromLeft ? "left_to_right" : "right_to_left")
+            : weapon == "Weapon_Guardian" ? "SFX_effort_guardian_attack_swipe_" + (fromLeft ? "left_to_right" : "right_to_left")
+            : null;
 
         /// <summary>The tier's last champion wave, from Tier 2.</summary>
         public static bool Due(RunAddress at) => at.Tier >= 2 && at.IsChampionWave && at.Round == at.RoundsPerTier;

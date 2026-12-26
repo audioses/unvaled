@@ -255,7 +255,7 @@ Quitting from the pause menu also records your depth. It ends the run the same w
 | Braggart | taunts often (`tauntChance` 0.6, up to 5) | voice `taunt` | taunt, twice | hit during a taunt = guaranteed crit (+5 copper) |
 
 - Elites also get **HP ×1.5** and pay double.
-- **Side swipes are never added** to any enemy. An authored side swipe is kept only when its wind-up and its swing are both audible; the General's swing is silent, so his are switched off (ARCHITECTURE Deviation 66).
+- **Side swipes are never added** to any enemy. An authored side swipe is kept only when its wind-up and its swing are both audible; the General's and the Guardian's come from the story scenes' own event (ARCHITECTURE Deviation 147).
 - **Armour is never swapped between species**, because armour carries the wind-up sounds. What you hear is what hits you.
 
 ### 5.3 Omens (wave 3 of every round except Tier 1 Round 1; one per wave, seeded, never the same omen twice in a row)
@@ -320,7 +320,7 @@ Every arena is an existing scene. Its story scripts are switched off on arrival,
 | 2–4 | Wolf Hollow | `CH02_06a_combat_wolves` (23) | A beast vocabulary. Fast 0.6 s swings and constant charges teach early blocks | wolves (hp12, combo 1.0, charge 1.0) → basic | **Alpha** (a wolf) HP ×4 + Ironhide | `VO_effort_shepherd_prompt_wolves` | `VO_hint_player_combos` |
 | 2–4 | Soldiers' Yard | `CH06_03_combat_stores` (86) | First ranged pressure: real archers (accuracy 0.7) | warriors → basic; warrior_ranged → ranged; captain01 → veteran | **Knight** HP ×2.5 | `VO_effort_shepherd_prompt_soldiers` | `VO_effort_shepherd_prompt_sheild` |
 | 2–4 | Clansman Ridge | `CH03_10_combat_clansman` (49) | A "listen for the incoming axe" rhythm: thrown axes while charging | raiders (hp25, battle axe + throwing axe) → basic, ranged (only 2 keep their throws) | **Clan Chief** (raider) HP ×3 + Charger | `VO_effort_shepherd_prompt_raiders` | `VO_hint_player_avoid_arrows` [ear] |
-| 5 | The Pit | `CH07_04_prize` (92) | The flagship finale: crowd bed, cheers and jeers | knights, captain02 → veteran (no basics here) | **The General** (hp150, the game's own final duel; his side swipes are off because their swing is silent) | `VO_effort_shepherd_prompt_soldiers` | `VO_hint_player_combos` |
+| 5 | The Pit | `CH07_04_prize` (92) | The flagship finale: crowd bed, cheers and jeers | knights, captain02 → veteran (no basics here) | **The General** (hp150, the game's own final duel; his side swipes play the story's own sound, Deviation 147) | `VO_effort_shepherd_prompt_soldiers` | `VO_hint_player_combos` |
 
 - **Order.** Rounds 2–4 are a seeded shuffle of the three middle arenas, so every run plays differently. Round 1 is always the Training Grounds and Round 5 always the Pit.
 - **Champion scaling.** Champion HP = authored × the champion multiplier above × min(1 + 0.1 × (T − 1), 2.0). Escorts: min(1 + ⌊(T − 1)/2⌋, 3) of the arena's basic (or veteran) role.

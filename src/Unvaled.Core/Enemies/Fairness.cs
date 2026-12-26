@@ -46,14 +46,6 @@ namespace Unvaled.Core
         public static float ElusiveWindUp(float authored) => Math.Max(authored, MinElusiveWindUp);
 
         /// <summary>
-        /// Playtest: the General's side swipe (1.0 s authored, a hammer that crits) came almost without warning. A boss side
-        /// swipe winds up at least this long (raised, never lowered), long enough to hear its side and block it.
-        /// </summary>
-        public const float MinSideSwipeWindUp = 2f;
-
-        public static float SideSwipeWindUp(float authored) => Math.Max(authored, MinSideSwipeWindUp);
-
-        /// <summary>
         /// The warning a thrown weapon (arrow, axe) must give before it lands, its wind-up plus its flight: one margin to
         /// hear and place it, one to turn and raise the shield (the slowest shield blocks 0.2 s after it is raised).
         /// </summary>

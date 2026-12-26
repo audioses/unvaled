@@ -436,6 +436,19 @@ public class BestiaryTests
         Assert.Equal(2, WaveRecipe.PhaseTwo(at, AllRoles, "undead_uncle", Captured).Length);
     }
 
+    [Theory]
+    [InlineData("Weapon_Hammer_General")]
+    [InlineData("Weapon_Guardian")]
+    public void ASideSwipeHasTheStorysOwnSoundForEachSide(string weapon)
+    {
+        string left = Bosses.SwipeSound(weapon, true), right = Bosses.SwipeSound(weapon, false);
+        Assert.EndsWith("left_to_right", left);
+        Assert.EndsWith("right_to_left", right);
+        Assert.Contains(left, PersistentEvents);   // any arena can play it, not only its story scene
+        Assert.Contains(right, PersistentEvents);
+        Assert.Null(Bosses.SwipeSound("Weapon_Sword_Worn", true));
+    }
+
     [Fact]
     public void OnlyTheFullGuardianAndTheGeneralAreSideSwipers()
     {

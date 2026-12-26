@@ -33,7 +33,7 @@ namespace Unvaled.Services
 
         private readonly Dictionary<string, Template> _byKey = new Dictionary<string, Template>();
         private readonly HashSet<string> _unused = new HashSet<string>();
-        private readonly List<Object> _weapons = new List<Object>();   // side-swipe and fireball copies
+        private readonly List<Object> _weapons = new List<Object>();   // fireball copies
         private readonly bool _keep;
         private GameObject _holder;
 
@@ -61,7 +61,7 @@ namespace Unvaled.Services
         /// <summary>Templates start frozen (Cinema) when the roll call is on.</summary>
         public bool Frozen { get; set; }
 
-        /// <summary>Gameplay.SideSwipes: side swipers (Core Bosses.SideSwiper) get a swing sound for their swipe.</summary>
+        /// <summary>Gameplay.SideSwipes: side swipers (Core Bosses.SideSwiper) keep their side swipes.</summary>
         public bool SideSwipes { get; set; }
 
         /// <summary>MILESTONE-4 §2: the persistent cast a fire caster's fireball draws with (the bestiary's; Cue.FireCast).</summary>
@@ -115,14 +115,7 @@ namespace Unvaled.Services
             copy.name = CopySuffix.Replace(original.gameObject.name, "");
             BaseEnemy e = copy.GetComponent<BaseEnemy>();
 
-            // MILESTONE-3 §1.4a, before MakeArenaTemplate so a filled swing keeps the swipe and Inspect times it.
-            string unfilled = null;
-            if (SideSwipes && Bosses.SideSwiper(key))
-            {
-                WeaponMeleeStatsEnemy filled = EnemyAdapter.FillSideSwipeSwing(e, out unfilled);
-                if (filled) _weapons.Add(filled);
-                if (filled) EnemyAdapter.SlowSideSwipe(e);   // before Inspect, so its times log the raised wind-up
-            }
+            if (!SideSwipes && Bosses.SideSwiper(key)) EnemyAdapter.NoSideSwipes(e);
 
             // Edit first, then inspect, so Authored is the arena baseline the clones start from.
             string note = EnemyAdapter.MakeArenaTemplate(e, Frozen);
@@ -169,11 +162,10 @@ namespace Unvaled.Services
                 + (note != null ? ", " + note : ""));
             Log.Info("templates", key + " " + EnemyAdapter.Blade(e));   // diagnostic: pirates' swings never land
             if (boss == null) return;
-            // Said after MakeArenaTemplate and Inspect: a filled swing can still be switched off there.
             string swipes = t.Times.PreSideSwipe > 0f ? "side swipes on, side-swipe wind-up " + t.Times.PreSideSwipe.ToString("0.0") + " s"
                 : !Bosses.SideSwiper(key) ? note
                 : !SideSwipes ? "side swipes off (Gameplay.SideSwipes is false)"
-                : unfilled != null ? "side swipes not filled: " + unfilled : note;
+                : note;
             Log.Info("boss", boss + " template accepted: " + key + ", hp " + t.Authored.Hp + ", wind-up " + t.Times.PreAttack.ToString("0.0") + " s"
                 + (swipes != null ? ", " + swipes : ""));
         }

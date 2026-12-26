@@ -71,9 +71,7 @@ namespace Unvaled.Core
             Id = "pit", Scene = "CH07_04_prize", FamilyCallout = Cue.FamilySoldiers, ChampionHint = Cue.HintCombos,
             Roles = new[] { R("Enemy_general", EnemyRole.Champion), R("Enemy_warrior_knight", EnemyRole.Veteran),
                             R("Enemy_warrior_captain", EnemyRole.Veteran) },
-            // The General's authored side swipe has a silent swing (Weapon_Hammer_General BossCombo sound is null), so
-            // EnemyAdapter switches it off and the hint names his combos instead (ARCHITECTURE Deviation 66). The test
-            // option Gameplay.SideSwipes gives it his Single swing (Deviation 103); the hint stays (Deviation 104).
+            // The hint names his combos, not his side swipes: Gameplay.SideSwipes can turn those off (Deviation 104).
             ChampionKey = "Enemy_general", ChampionHpMul = 1f, CrowdBed = true,
         };
 
