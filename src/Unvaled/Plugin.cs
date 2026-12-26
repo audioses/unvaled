@@ -34,7 +34,7 @@ namespace Unvaled
     [BepInPlugin(Guid, Name, Version)]
     public sealed class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "unvaled", Name = "Unvaled", Version = "1.0.0";
+        public const string Guid = "unvaled", Name = "Unvaled", Version = "1.0.1";
 
         private ModServices _s;
         private FeatureHost _host;
