@@ -5,7 +5,7 @@
     <ManagedDir>$(GamePath)\TheVale_Data\Managed\</ManagedDir>
     <BepInExCore>$(GamePath)\BepInEx\core\</BepInExCore>
     <PluginDeployDir>$(GamePath)\BepInEx\plugins\Unvaled\</PluginDeployDir>
-    <Version>1.0.1</Version>
+    <Version>1.1.0</Version>
     <Deterministic>true</Deterministic>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <Nullable>disable</Nullable>
