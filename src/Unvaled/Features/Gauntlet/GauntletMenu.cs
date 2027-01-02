@@ -80,7 +80,7 @@ namespace Unvaled.Features.Gauntlet
         public void OpenTop()
         {
             _inChain = false;
-            AudioMenu.List(Lines.Narrator().Clip(Cue.GauntletTitle).Text("Unvaled."), new List<MenuEntry>
+            var entries = new List<MenuEntry>
             {
                 Entry(Cue.MenuStart, "Start", () => Begin(false)),
                 // MILESTONE-3 §3.1: no game clip names it, so its label is text only (as the Go step's).
@@ -91,10 +91,35 @@ namespace Unvaled.Features.Gauntlet
                 new MenuEntry { Label = Lines.Narrator().Text("Level select"), OnConfirm = ChapterStep },
                 Entry(Cue.MenuPersonalBest, "Personal best", SpeakBest),
                 Entry(Cue.MenuBack, "Back", Cancel),
-            }, Cancel);
+            };
+            RunSave saved = _run.S.SavedRun.Load();
+            if (saved != null) entries.Insert(0, ContinueEntry(saved));
+            AudioMenu.List(Lines.Narrator().Clip(Cue.GauntletTitle).Text("Unvaled."), entries, Cancel);
         }
 
+        private MenuEntry ContinueEntry(RunSave saved) => new MenuEntry
+        {
+            Label = Lines.Narrator().Text(Phrases.Continue(saved)),
+            OnConfirm = () =>
+            {
+                AudioMenu.Current?.Close();
+                _run.StartRun(saved);
+            },
+        };
+
+        // One saved run: a new one takes its place at its first camp, so the player is asked first. A rush saves nothing.
         private void Begin(bool chaos, bool rush = false)
+        {
+            RunSave saved = rush ? null : _run.S.SavedRun.Load();
+            if (saved == null) { Setup(chaos, rush); return; }
+            AudioMenu.List(Lines.Narrator().Text("A new run replaces your saved one."), new List<MenuEntry>
+            {
+                new MenuEntry { Label = Lines.Narrator().Text("New run"), OnConfirm = () => Setup(chaos, rush) },
+                ContinueEntry(saved),
+            }, OpenTop);
+        }
+
+        private void Setup(bool chaos, bool rush)
         {
             _run.Setup.Chaos = chaos;
             _run.S.Config.Rush.Value = rush;
@@ -130,7 +155,7 @@ namespace Unvaled.Features.Gauntlet
 
         // Level select (Deviation 120): a chapter, then a level, each with the game's own spoken label where it has one.
         private int _chapter = 1;
-        private string _level;
+        private string _level, _levelWeapon, _levelArmour;   // the gear: null = the story's own
 
         private static Utterance Label(string clip, string text) => Lines.Narrator().Clips(clip == null ? null : new[] { clip }).Text(text);
 
@@ -147,15 +172,44 @@ namespace Unvaled.Features.Gauntlet
             _chapter = chapter;
             StoryLevel[] levels = StoryLevels.InChapter(chapter);
             AudioMenu.List(Lines.Narrator().Text("Pick a level."),
-                           levels.Select(l => new MenuEntry { Label = Label(l.Clip, l.Name), OnConfirm = () => Play(l) }).ToList(),
+                           levels.Select(l => new MenuEntry { Label = Label(l.Clip, l.Name), OnConfirm = () => LevelGearStep(l) }).ToList(),
                            ChapterStep, Math.Max(0, Array.FindIndex(levels, l => l.Scene == _level)));
+        }
+
+        // Forum wish: a level with gear of your choice. The tutorials and chapter 1 set their own kit, so they start at once.
+        private void LevelGearStep(StoryLevel level)
+        {
+            if (StoryLevels.Gear(level) == null) { Play(level); return; }
+            _level = level.Scene;   // Escape goes back to it in its list
+            GearList("weapon", StoryLevels.Weapons, _levelWeapon, () => LevelStep(_chapter), weapon =>
+            {
+                _levelWeapon = weapon;
+                GearList("armour", StoryLevels.Armours, _levelArmour, () => LevelGearStep(level), armour =>
+                {
+                    _levelArmour = armour;
+                    Play(level);
+                });
+            });
+        }
+
+        private void GearList(string what, string[] assets, string last, Action back, Action<string> pick)
+        {
+            var items = new List<ItemStats> { null };
+            items.AddRange(assets.Select(a => _run.S.Loadout.Find(a)).Where(i => i));
+            AudioMenu.List(Lines.Narrator().Text("Pick your " + what + "."),
+                           items.Select(i => new MenuEntry
+                           {
+                               Label = i ? Lines.Narrator().Item(i).Text(Capitalize(Lines.NameOf(i)) + ".") : Lines.Narrator().Text("The story's " + what + "."),
+                               OnConfirm = () => pick(i ? i.name : null),
+                           }).ToList(),
+                           back, Math.Max(0, items.FindIndex(i => i && i.name == last)));
         }
 
         private void Play(StoryLevel level)
         {
             _level = level.Scene;
             _run.Fire(RunTrigger.CancelSetup);   // closes this menu; the session holds the main menu's input while it loads
-            _run.Levels.Start(level);
+            _run.Levels.Start(level, _levelWeapon, _levelArmour);
         }
 
         private void Cancel()

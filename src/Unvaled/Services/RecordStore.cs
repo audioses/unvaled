@@ -40,20 +40,25 @@ namespace Unvaled.Services
         /// <summary>Write to .tmp, then swap it in. Failures are logged, never thrown into a run.</summary>
         public void Save(RecordBook b)
         {
-            string tmp = _path + ".tmp";
             try
             {
                 // A copy that fails (the file is still locked) leaves the old file as it is; the next save tries again.
                 if (_keepOld && File.Exists(_path)) File.Copy(_path, _path + "." + DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + ".bak");
                 _keepOld = false;
-                File.WriteAllText(tmp, b.ToText(), Encoding.UTF8);
-                if (File.Exists(_path)) File.Replace(tmp, _path, null);
-                else File.Move(tmp, _path);
+                Write(_path, b.ToText());
             }
             catch (Exception ex)
             {
                 Log.Error("records", "cannot write " + _path + ": " + ex.Message);
             }
+        }
+
+        internal static void Write(string path, string text)
+        {
+            string tmp = path + ".tmp";
+            File.WriteAllText(tmp, text, Encoding.UTF8);
+            if (File.Exists(path)) File.Replace(tmp, path, null);
+            else File.Move(tmp, path);
         }
     }
 }

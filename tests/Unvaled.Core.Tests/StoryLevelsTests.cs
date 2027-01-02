@@ -42,6 +42,15 @@ public class StoryLevelsTests
     private static List<string> FlagsAt(string scene) => StoryLevels.Flags(At(scene), AllFlags);
 
     [Fact]
+    public void TheGearPickerStartsWithTheStorysFirstItemsAndNamesEachOnce()
+    {
+        Assert.Equal("Weapon_Sword_Tier_1_PLAYER", StoryLevels.Weapons[0]);
+        Assert.Equal("Armour_Light_Tier_0_PLAYER", StoryLevels.Armours[0]);
+        Assert.Equal(Gear.Weapons.Length + 1, StoryLevels.Weapons.Distinct().Count());
+        Assert.Equal(Gear.Armours.Length + 1, StoryLevels.Armours.Distinct().Count());
+    }
+
+    [Fact]
     public void EveryBuildSceneIsListedOrExcludedOnceInBuildOrder()
     {
         string[] listed = StoryLevels.All.Select(l => l.Scene).ToArray();

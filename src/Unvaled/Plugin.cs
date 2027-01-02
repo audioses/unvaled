@@ -29,6 +29,7 @@ namespace Unvaled
         public Stage Stage;
         public LoadoutService Loadout;
         public RecordStore Records;
+        public RunSaveStore SavedRun;
     }
 
     [BepInPlugin(Guid, Name, Version)]
@@ -68,6 +69,7 @@ namespace Unvaled
                 Stage = new Stage(catalog, arena, () => cfg.MinFreeWrappers.Value),
                 Loadout = new LoadoutService(),
                 Records = new RecordStore(Path.Combine(Paths.ConfigPath, "Unvaled.records.txt")),
+                SavedRun = new RunSaveStore(Path.Combine(Paths.ConfigPath, "Unvaled.run.txt")),
             };
             AudioMenu.Init(_s.Announcer, _s.Input);
             FailSafe.Init(_s.Announcer);

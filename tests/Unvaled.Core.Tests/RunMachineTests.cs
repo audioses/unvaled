@@ -54,6 +54,7 @@ public class RunMachineTests
         new object[] { RunPhase.Fighting, RunTrigger.WaveCleared, RunPhase.Camp },
         new object[] { RunPhase.Fighting, RunTrigger.ChampionCleared, RunPhase.Spoils },
         new object[] { RunPhase.Spoils, RunTrigger.SpoilsChosen, RunPhase.Shop },
+        new object[] { RunPhase.Arrival, RunTrigger.SpoilsChosen, RunPhase.Shop },
         new object[] { RunPhase.Shop, RunTrigger.ShopClosed, RunPhase.Loading },
         new object[] { RunPhase.Fighting, RunTrigger.PlayerDied, RunPhase.Summary },
         new object[] { RunPhase.Summary, RunTrigger.Retry, RunPhase.Loading },

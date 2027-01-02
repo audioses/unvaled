@@ -119,6 +119,17 @@ public class RecordBookTests
     }
 
     [Fact]
+    public void ARunLeftAndContinuedStaysOneLine()
+    {
+        var book = new RecordBook();
+        book.Submit(RecordBook.Normal, new Depth(1, 2, 4), 200, 7, "quit", run: 1000);
+        book.Submit(RecordBook.Normal, Rush.Score(12), 40, 8, "death", run: 2000, magic: Rush.TagSuffix);
+        Assert.True(book.Submit(RecordBook.Normal, new Depth(1, 3, 1), 260, 7, "death", run: 1000));
+        Assert.Equal(new long[] { 2000, 1000 }, book.recent.Select(r => r.run));   // the last played is last
+        Assert.Equal("death", book.recent[1].end);
+    }
+
+    [Fact]
     public void ACrashedRunsCheckpointSurvivesTheNextRunWithTheSameFixedSeed()
     {
         var book = new RecordBook();

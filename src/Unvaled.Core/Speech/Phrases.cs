@@ -405,6 +405,11 @@ namespace Unvaled.Core
             difficulty + (track == MagicTrack.Earn ? "" : ", " + Menus.ForTrack(track).Name + (MagicTraining.Trains(track) ? " tier " + tier : ""))
             + (chaos ? ", chaos" : "") + (rush ? ", rush" : "");
 
+        /// <summary>The menu's saved run: "Continue: normal, tier 2, round 3 of 5, wave 2 of 4."</summary>
+        public static string Continue(RunSave s) =>
+            "Continue: " + (s.Run.Chaos ? "chaos, " : "") + Menus.ForDifficulty(s.Run.Difficulty).Name + ", "
+            + Depth(Core.Depth.Of(s.Run.At), s.Run.At.RoundsPerTier) + (s.Shop ? ", shop." : ".");
+
         public static string Progress(RunAddress at, int purse) =>
             "Tier " + at.Tier + ", round " + at.Round + " of " + at.RoundsPerTier + ", wave " + at.Wave + " of " + at.WavesPerRound
             + ". " + Copper(purse) + ".";

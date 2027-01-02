@@ -73,6 +73,7 @@ namespace Unvaled.Features.Gauntlet
         private Utterance _readout;
         private ModAction _readoutAction;
         private ScenePlan _entrance;   // this champion wave's entrance, when it plays
+        private RunSave _resume;       // the saved run being continued, until its camp or shop opens
 
         public RunController(ModServices s)
         {
@@ -380,8 +381,9 @@ namespace Unvaled.Features.Gauntlet
         }
 
         /// <summary>From the setup chain. Failing to start trips the fail-safe, which already owns the run.</summary>
-        internal void StartRun()
+        internal void StartRun(RunSave saved = null)
         {
+            _resume = saved;
             try { Fire(RunTrigger.StartRun); }
             catch (Exception ex)
             {
@@ -462,7 +464,8 @@ namespace Unvaled.Features.Gauntlet
                     Log.Context = () => _m.Phase + (Run != null ? " " + Run.At : "");
                     _sceneBook.Reset();   // likewise: Again goes straight back to the fight
                     _familyHints.Clear();
-                    NewRun();
+                    if (_resume != null) Resume();
+                    else NewRun();
                     HoldLoadInput();
                     break;
                 case RunTrigger.Retry:
@@ -534,20 +537,77 @@ namespace Unvaled.Features.Gauntlet
             if (Run.Rush) Run.MagicTag += Core.Rush.TagSuffix;
             _trainingStart = MagicTraining.Trains(Setup.Magic);
             _start = Run.At;
-            _firstRound = true;
-            _setPieceNext = null;
             // A practised set piece plays first, in the hunt scene; HuntDone then loads the tier's first arena.
             _setPiece = _practice?.Kind == PracticeKind.SetPiece ? _practice.Piece : (SetPiece?)null;
             _m.PendingHunt = _setPiece != null;
-            _newTier = _recorded = _newBest = _overflow = _championStalled = _secondWindSpent = false;
-            _lastOmen = _end = null;
-            _lastHit = _death = default(DeathContext);
-            Clock = 0f;
+            ClearSession();
             Log.Info("run", "seed " + seed + ", difficulty " + CombatManager.Difficulty + ", " + S.Config.Armoury.Value
                             + ", magic " + Run.Magic + (MagicTraining.Trains(Run.Magic) ? " tier " + Setup.MagicTier : "")
                             + ", volleys " + (Run.Volleys ? "on" : "off") + (Run.Chaos ? ", chaos" : "") + (Run.Rush ? ", rush" : "")
                             + (_practice != null ? ", practice: " + _practice.Name + " at " + Run.At : "")
                             + ", rotation " + string.Join(" > ", rotation));
+        }
+
+        private void ClearSession()
+        {
+            _firstRound = true;
+            _setPieceNext = null;
+            _newTier = _recorded = _newBest = _overflow = _championStalled = _secondWindSpent = false;
+            _lastOmen = _end = null;
+            _lastHit = _death = default(DeathContext);
+            Clock = 0f;
+        }
+
+        // Deviation 151: the saved run in NewRun's place. Its arena loads and is announced as a run's first, then its camp or
+        // shop opens as it was. The setup's picks become the run's own, so Again after it starts the same kind.
+        private void Resume()
+        {
+            Run = _resume.Run;
+            Run.LastBlockTime = float.NegativeInfinity;
+            Rng = new Rng(_resume.Dice);
+            Saga = new Saga(Run.Seed);
+            _practice = Setup.Practice = null;
+            S.Config.Rush.Value = false;
+            S.Config.Pressure.Value = _resume.Pressure;
+            S.Config.SetPieces.Value = _resume.SetPieces;
+            Setup.Difficulty = Run.Difficulty;
+            Setup.Kit = _resume.StartKit;
+            Setup.Branch = Run.WeaponBranch;
+            int tier;
+            Setup.Magic = MagicTraining.Picked(Run.MagicTag, out tier);
+            Setup.MagicTier = tier;
+            Setup.Volleys = Run.Volleys;
+            Setup.Chaos = Run.Chaos;
+            CombatManager.Difficulty = (CombatManager.Difficulties)Run.Difficulty;
+            _start = _resume.Start;
+            _setPiece = null;
+            _m.PendingHunt = _trainingStart = false;
+            ClearSession();
+            _lastOmen = _resume.LastOmen;
+            WaveEndHpPercent = _resume.WaveEndHpPercent;
+            _newBest = S.Config.Seed.Value == 0 && Records.Holds(Run.EasiestDifficulty, Run.Seed, Run.MagicTag);   // leaving it may have set the best already
+            Log.Info("run", "continued: seed " + Run.Seed + " at " + Run.At + (_resume.Shop ? " (shop)" : " (camp)") + ", difficulty " + CombatManager.Difficulty
+                            + (Run.Chaos ? ", chaos" : "") + ", rotation " + string.Join(" > ", Run.Rotation));
+        }
+
+        // Every camp and shop, before it rolls anything: the run is saved, or a continued one takes up its dice (the arrival
+        // drew from them). Practice keeps nothing and a rush never rests. Only death ends a saved run.
+        private void Rest(bool shop)
+        {
+            if (_resume != null)
+            {
+                Rng = new Rng(_resume.Dice);
+                _resume = null;
+                return;
+            }
+            if (Practicing || Run.Rush) return;
+            Run.Difficulty = (int)CombatManager.Difficulty;   // it can be changed in the pause menu
+            S.SavedRun.Save(new RunSave
+            {
+                Run = Run, Dice = Rng.State, HitPoints = PlayerManager.Player.HitPoints, WaveEndHpPercent = WaveEndHpPercent, Shop = shop,
+                Start = _start, LastOmen = _lastOmen, StartKit = Setup.Kit,
+                Pressure = S.Config.Pressure.Value, SetPieces = S.Config.SetPieces.Value,
+            });
         }
 
         private IEnumerator LoadArena(string scene, bool transition, bool bestiary)
@@ -637,7 +697,7 @@ namespace Unvaled.Features.Gauntlet
 
         // Deviation 142 (playtest: "the waiting between start and game is too much"): a run's first camp has no offer, no
         // wear and no reward, only a wait for Enter, so it goes on to the briefing (Chaos rolls no event there either).
-        private void LeaveArrival() => Fire(Run.At.Equals(_start) ? RunTrigger.Ready : RunTrigger.ArrivalDone);
+        private void LeaveArrival() => Fire(_resume?.Shop == true ? RunTrigger.SpoilsChosen : Run.At.Equals(_start) ? RunTrigger.Ready : RunTrigger.ArrivalDone);
 
         private void EnterCamp(RunTrigger trigger)
         {
@@ -651,6 +711,7 @@ namespace Unvaled.Features.Gauntlet
             p.StopHeartbeat();
             S.Music.Play(_newTier && Run.At.Wave == 1 ? Cue.MusicNewTier : Cue.MusicCamp);
             _newTier = false;
+            Rest(false);
             _camp.Enter();
         }
 
@@ -1009,6 +1070,8 @@ namespace Unvaled.Features.Gauntlet
         private void EnterShop()
         {
             Checkpoint();
+            if (_resume != null) S.Music.Play(Cue.MusicCamp);   // straight from the arrival: no champion's music to go on
+            Rest(true);
             _shop.Open();
         }
 
@@ -1279,6 +1342,7 @@ namespace Unvaled.Features.Gauntlet
                 if (Run.HpCarry > 0) PlayerAdapter.SetHitPoints(RunRules.Heal(Run.HpCarry, p.MaxHitPoints, RunRules.TravelHeal));
                 Run.HpCarry = 0;
             }
+            if (_resume != null) PlayerAdapter.SetHitPoints(_resume.HitPoints);
             if (_invincibleLeft > 0f)
             {
                 _invincibleLeft = 0f;
@@ -1345,8 +1409,15 @@ namespace Unvaled.Features.Gauntlet
             return false;
         }
 
+        /// <summary>The lethal hit, seconds before the game's death sequence: quitting in between must not bring the run back.</summary>
+        internal void OnDead()
+        {
+            if (!Practicing && !Run.Rush) S.SavedRun.Delete(Run.Id);
+        }
+
         private void NoteDeath()
         {
+            OnDead();   // a death no wave tick saw
             _death = _lastHit;
             _death.SecondsSinceLastBlock = Clock - Run.LastBlockTime;
         }

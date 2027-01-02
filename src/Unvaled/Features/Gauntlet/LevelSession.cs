@@ -31,8 +31,9 @@ namespace Unvaled.Features.Gauntlet
             if (Active) _r.Tick(dt);
         }
 
-        /// <summary>From the level select in the main menu. Loads the level the way the game's own Tutorials menu does.</summary>
-        public void Start(StoryLevel level)
+        /// <summary>From the level select in the main menu. Loads the level the way the game's own Tutorials menu does.
+        /// <paramref name="weapon"/> and <paramref name="armour"/>: the picked items, null for the story's own.</summary>
+        public void Start(StoryLevel level, string weapon, string armour)
         {
             if (SaveGuard.Active || !Application.CanStreamedLevelBeLoaded(level.Scene))
             {
@@ -48,12 +49,12 @@ namespace Unvaled.Features.Gauntlet
             _inputHeld = true;
             InputManager.SetInputPriority(InputPriority.MessageBox);
             Log.Info("levels", "session start: " + level.Scene + " (" + level.Name + "), nothing is saved until the main menu");
-            Apply(level);
+            Apply(level, weapon, armour);
             _r.Start(Load(level.Scene));
         }
 
         // Before the load: ActiveInactiveByStoryFlag reads the flags in OnEnable, as the scene loads.
-        private void Apply(StoryLevel level)
+        private void Apply(StoryLevel level, string weapon, string armour)
         {
             if (level.Chapter == StoryLevels.TutorialsChapter)
             {
@@ -81,17 +82,17 @@ namespace Unvaled.Features.Gauntlet
                 return;
             }
             var gear = new List<string>();
-            Raise(p.InventoryWeaponStats, floor.Value.Weapon, gear);
-            Raise(p.InventoryArmourSet, floor.Value.Armour, gear);
+            Raise(p.InventoryWeaponStats, floor.Value.Weapon, gear, weapon);
+            Raise(p.InventoryArmourSet, floor.Value.Armour, gear, armour);
             Raise(p.InventoryShieldStats, floor.Value.Shield, gear);
             Raise(p.InventoryWeaponRangedStats, floor.Value.Bow, gear);
             Log.Info("levels", "gear: " + string.Join(", ", gear.ToArray()));
         }
 
-        private void Raise(ItemStats held, string floor, List<string> log)
+        private void Raise(ItemStats held, string floor, List<string> log, string pick = null)
         {
             string name = held ? held.name : "none";
-            string up = StoryLevels.Raise(held ? held.name : null, floor);
+            string up = pick ?? StoryLevels.Raise(held ? held.name : null, floor);
             ItemStats item = up == null ? null : _s.Loadout.Find(up);
             if (up != null && item) PlayerManager.Player.GiveItem(item);
             log.Add(up == null ? name + " kept" : item ? name + " -> " + up : name + " kept (" + up + " not loaded)");

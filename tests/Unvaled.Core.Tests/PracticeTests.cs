@@ -16,11 +16,12 @@ public class PracticeTests
     public void TargetsAreLoadableArenasThenSetPiecesThenBosses()
     {
         List<string> names = Practice.Targets(scene => scene != Arenas.Nether.Scene).Select(t => t.Name).ToList();
-        Assert.Equal(Arenas.All.Length - 1 + SetPieces.Rotation.Length + Bosses.All.Length, names.Count);
+        Assert.Equal(Arenas.All.Length - 1 + SetPieces.Rotation.Length + 1 + Bosses.All.Length, names.Count);
         Assert.Equal("Arena: the Training Grounds", names[0]);
         Assert.Contains("Arena: Wolf Hollow", names);
         Assert.DoesNotContain("Arena: the Nether Den", names);
         Assert.Equal("Set piece: River raid", names[Arenas.All.Length - 1]);
+        Assert.Equal("Boss: the General", names[names.Count - Bosses.All.Length - 1]);
         Assert.Equal("Boss: the Guardian", names[names.Count - Bosses.All.Length]);
         Assert.Equal("Boss: the Baker", names.Last());
     }
@@ -59,6 +60,25 @@ public class PracticeTests
     {
         RunAddress at = Practice.Start(Find("Set piece: Shaman duel"), 4, Rotation);
         Assert.Equal((4, 1, 1), (at.Tier, at.Round, at.Wave));
+    }
+
+    [Fact]
+    public void TheGeneralIsThePitsOwnChampionWhereverThePitIs()
+    {
+        PracticeTarget t = Find("Boss: the General");
+        Assert.DoesNotContain(Practice.Targets(s => s != Arenas.Pit.Scene), x => x.Name == t.Name);
+        Assert.Equal(new[] { 1 }, Practice.Tiers(t));
+        Assert.Empty(Practice.BossesUsed(t));
+        var captured = new HashSet<string>(Bosses.All.Select(b => b.Id));
+        foreach (string[] configured in new[] { Rotation, Rotation.Reverse().ToArray(), Rotation.Take(4).ToArray(), Array.Empty<string>() })
+        {
+            string[] r = Practice.Rotation(t, configured);
+            RunAddress at = Practice.Start(t, 1, r);
+            Assert.Equal(Arenas.Pit.Scene, r[at.Round - 1]);
+            Assert.True(at.IsChampionWave);
+            Assert.Null(Bosses.Pick(at, new Rng(1), Practice.BossesUsed(t), captured));
+            Assert.Empty(Bestiary.Champions(Arenas.Pit, at, captured));
+        }
     }
 
     [Fact]

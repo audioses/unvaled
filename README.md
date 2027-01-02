@@ -9,8 +9,9 @@ Unvaled is a mod for *The Vale: Shadow of the Crown*. It adds an endless arena m
 - **Rush:** one continuous fight with no waves and up to six enemies at a time. Your score is the number of kills.
 - **Bosses:** the Guardian, the Nether Bear, the Swamp Thing, the Undead Uncle, the Baker and the General.
 - **Set pieces:** special fights between tiers, including a ferry raid, a wolf chase, a duel with a shaman and a hunt.
-- **Practice:** start at any arena or set piece, or any boss except the General.
-- **Level select:** play story levels, tutorials and demos without saving.
+- **Saved runs:** a normal or Chaos run is saved at every camp and shop. Quit whenever you like and choose Continue later.
+- **Practice:** start at any arena, set piece or boss.
+- **Level select:** play story levels, tutorials and demos without saving, with the weapon and armour you pick.
 - **Story skip:** skip a single line or fast-forward a whole scene.
 
 ## Requirements
@@ -81,7 +82,7 @@ For the rest, see the [player guide](docs/GUIDE.md#configuration).
 
 Saving and achievements are turned off during runs and selected levels. Your campaign progress, coin and gear are restored when you return to the main menu. Skipping a story scene has the same effect on your campaign as listening to it.
 
-Personal bests are stored separately in `BepInEx/config/Unvaled.records.txt`.
+Personal bests are stored separately in `BepInEx/config/Unvaled.records.txt`, and your saved run in `BepInEx/config/Unvaled.run.txt`.
 
 ## Troubleshooting
 

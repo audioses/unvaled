@@ -13,6 +13,16 @@ namespace Unvaled.Core
     {
         public const int Cap = 1995;
 
+        public Wallet() { }
+
+        /// <summary>A saved run's purse.</summary>
+        public Wallet(int purse, long earned)
+        {
+            if (purse < 0 || purse > Cap || earned < 0) throw new ArgumentOutOfRangeException(nameof(purse));
+            Purse = purse;
+            Earned = earned;
+        }
+
         public int Purse { get; private set; }
 
         /// <summary>Everything the run earned, overflow included: the score tie-breaker.</summary>

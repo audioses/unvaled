@@ -14,6 +14,9 @@ namespace Unvaled.Core
             _state = seed != 0 ? seed : 0x9E3779B97F4A7C15UL;
         }
 
+        /// <summary>A new Rng with this seed goes on where this one is (a saved run).</summary>
+        public ulong State => _state;
+
         private ulong NextULong()
         {
             _state ^= _state >> 12;

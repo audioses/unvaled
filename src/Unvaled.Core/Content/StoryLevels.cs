@@ -290,6 +290,10 @@ namespace Unvaled.Core
         /// <summary>The floor item when the held one is of a lower tier ("_Tier_N" in its name; none is 0), else null.</summary>
         public static string Raise(string held, string floor) => GearTier(held) < GearTier(floor) ? floor : null;
 
+        /// <summary>What the level select offers: the story's first weapon and clothes, then the gear the runs use.</summary>
+        public static readonly string[] Weapons = new[] { "Weapon_Sword_Tier_1_PLAYER" }.Concat(Core.Gear.Weapons.Select(g => g.Asset)).ToArray();
+        public static readonly string[] Armours = new[] { "Armour_Light_Tier_0_PLAYER" }.Concat(Core.Gear.Armours.Select(g => g.Asset)).ToArray();
+
         public static int GearTier(string asset)
         {
             Match m = asset == null ? Match.Empty : Regex.Match(asset, @"_Tier_(\d+)");

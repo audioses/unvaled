@@ -74,6 +74,7 @@ namespace Unvaled.Features.Gauntlet
         private bool _manaFull, _flameArmed;
         private int _flameSecond;
         private float _needManaAt, _flame, _wallQueue;
+        private Utterance _refusal;
         // The volley's arrow in flight: where it left from, its heading, where it was last frame (all flat).
         private WeaponProjectile _arrow;
         private Vector3 _arrowFrom, _arrowDir, _arrowLast;
@@ -465,6 +466,7 @@ namespace Unvaled.Features.Gauntlet
             {
                 // Enemies idle while the player is dead; the death sequence ends the wave.
                 if (!_deathSeen && _run.Arena.CrowdBed) _run.S.Music.CrowdReact(Cue.CrowdJeer);
+                if (!_deathSeen) _run.OnDead();
                 _deathSeen = true;
                 Unmuffle();   // drowned, or died held: the death sequence plays unmuffled
                 return;
@@ -534,6 +536,13 @@ namespace Unvaled.Features.Gauntlet
             bool cast = flame > _flame || wallQueue > _wallQueue;
             _flame = flame;
             _wallQueue = wallQueue;
+            if (cast)
+            {
+                // Forum report: "not enough mana" over a burst that fired. A press just before the mana filled is answered
+                // now, and a second press right after the cast asks for nothing: the spell's own sound is the answer.
+                a.Drop(_refusal);
+                _needManaAt = _run.Clock;
+            }
             bool swordKey = r.FireSword > 0 && InputManager.PlayerFireSword.triggered;
             bool wallKey = r.FireWall > 0 && InputManager.PlayerFireWall.triggered;
             bool burning = swordKey && !wallKey && flame > 0f;   // the game ignores the flame key while it burns
@@ -541,7 +550,7 @@ namespace Unvaled.Features.Gauntlet
             {
                 // An answer to the key, like a readout, so it cuts in at once.
                 _needManaAt = _run.Clock;
-                a.Interject(burning ? Lines.Narrator().Clip(Cue.MenuEnd).Text(Phrases.FlameBurning) : Lines.Narrator().Line(Cue.NeedMana));
+                a.Interject(_refusal = burning ? Lines.Narrator().Clip(Cue.MenuEnd).Text(Phrases.FlameBurning) : Lines.Narrator().Line(Cue.NeedMana));
             }
 
             _manaFull = full;

@@ -26,8 +26,8 @@ namespace Unvaled.Core
         public const string Checkpoint = "checkpoint";
 
         /// <summary>
-        /// Records a finished (or checkpointed) run; true when it is a new best for that difficulty. A run's later
-        /// entry replaces its own checkpoint, so one run is one line in <see cref="recent"/>. <paramref name="run"/>
+        /// Records a finished (left, or checkpointed) run; true when it is a new best for that difficulty. A run's later
+        /// entry replaces its own earlier one, so one run is one line in <see cref="recent"/>. <paramref name="run"/>
         /// tells runs apart: a fixed Gameplay.Seed gives every run the same seed. <paramref name="magic"/> (MagicTraining.Tag)
         /// keeps trained runs' bests apart from earned-magic ones.
         /// </summary>
@@ -36,9 +36,10 @@ namespace Unvaled.Core
             magic = magic ?? "";
             var entry = new RunEntry { difficulty = difficulty, depth = d, copper = copper, seed = seed, end = end, run = run, magic = magic };
             var runs = new List<RunEntry>(recent ?? new RunEntry[0]);
-            RunEntry last = runs.Count > 0 ? runs[runs.Count - 1] : null;
-            if (last != null && last.run == run && last.seed == seed && last.end == Checkpoint) runs[runs.Count - 1] = entry;
-            else runs.Add(entry);
+            RunEntry last = runs.LastOrDefault();
+            if (run != 0) runs.RemoveAll(r => r.run == run);   // a run that was left and continued stays one line
+            else if (last != null && last.run == run && last.seed == seed && last.end == Checkpoint) runs.Remove(last);
+            runs.Add(entry);
             if (runs.Count > RecentLimit) runs.RemoveRange(0, runs.Count - RecentLimit);
             recent = runs.ToArray();
 
@@ -106,6 +107,10 @@ namespace Unvaled.Core
             DifficultyBest b = best?.FirstOrDefault(x => x != null && x.difficulty == difficulty && (x.magic ?? "") == magic);
             return b == null ? (Depth?)null : b.depth;
         }
+
+        /// <summary>Whether this run (by its seed) set the standing best.</summary>
+        public bool Holds(int difficulty, ulong seed, string magic) =>
+            best?.Any(x => x != null && x.difficulty == difficulty && x.seed == seed && (x.magic ?? "") == (magic ?? "")) == true;
 
         /// <summary>DESIGN §9.3: a run whose difficulty changed is filed under the easiest one that was active.</summary>
         public static int Easiest(int a, int b) => Rank(a) <= Rank(b) ? a : b;

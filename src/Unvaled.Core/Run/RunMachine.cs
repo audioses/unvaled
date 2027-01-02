@@ -60,7 +60,7 @@ namespace Unvaled.Core
                 case RunTrigger.BriefingDone: return Step(p, RunPhase.Briefing, RunPhase.Fighting, out to);
                 case RunTrigger.WaveCleared: return Step(p, RunPhase.Fighting, RunPhase.Camp, out to);
                 case RunTrigger.ChampionCleared: return Step(p, RunPhase.Fighting, RunPhase.Spoils, out to);
-                case RunTrigger.SpoilsChosen: return Step(p, RunPhase.Spoils, RunPhase.Shop, out to);
+                case RunTrigger.SpoilsChosen: return Step(p, p == RunPhase.Arrival ? p : RunPhase.Spoils, RunPhase.Shop, out to);   // Deviation 151: a run saved at the shop goes back to it
                 case RunTrigger.ShopClosed: return Step(p, RunPhase.Shop, RunPhase.Loading, out to);
                 case RunTrigger.PlayerDied:
                     return Step(p, RunPhase.Fighting, PendingSummary ? RunPhase.Loading : RunPhase.Summary, out to);
